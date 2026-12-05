@@ -13,9 +13,17 @@ export type Credential = {
 
 const credentials: Credential[] = [
   {
+    name: "ADsP",
+    issuer: "한국데이터산업진흥원",
+    date: "2026.11.20",
+    kind: "certification",
+    logo: "/db_logo.svg",
+    note: "국가공인 데이터분석 준전문가",
+  },
+  {
     name: "SQLD",
     issuer: "한국데이터산업진흥원",
-    date: "2026.09.04",
+    date: "2026.09.11",
     kind: "certification",
     logo: "/db_logo.svg",
     note: "국가공인 SQL 개발자",

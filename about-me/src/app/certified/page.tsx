@@ -6,7 +6,7 @@ import credentials, { type Credential } from "@/data/certificates";
 export const metadata: Metadata = {
   title: "Certified",
   description:
-    "SQLD, COSPRO 1급·2급 자격증과 COSICAL:100 수상 이력을 정리했습니다.",
+    "ADsP, SQLD, COSPRO 1급·2급 자격증과 COSICAL:100 수상 이력을 정리했습니다.",
   alternates: { canonical: "/certified" },
 };
 
