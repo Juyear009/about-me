@@ -10,12 +10,46 @@ const PAGES = [
   { href: "/certified", label: "CERTIFIED" },
 ];
 
+const AFK_PAGES = [
+  { href: "/afk/shelf", label: "SHELF" },
+  { href: "/afk/atlas", label: "ATLAS" },
+];
+
 const GITHUB_URL = "https://github.com/Juyear009";
 const CONTACT_URL =
   "https://mail.google.com/mail/?view=cm&fs=1&to=githubbruny@gmail.com&su=문의하기";
 
 export default function NavBar() {
   const pathname = usePathname();
+
+  if (pathname === "/afk" || pathname.startsWith("/afk/")) {
+    return (
+      <div className={`${styles.container} ${styles.afk}`}>
+        <div className={styles.homeNav}>
+          <Link href="/afk" prefetch>
+            JUYEAR <span className={styles.afkMark}>afk</span>
+          </Link>
+        </div>
+        <div className={styles.pageNav}>
+          {AFK_PAGES.map((page) => (
+            <Link
+              key={page.href}
+              href={page.href}
+              prefetch
+              className={pathname === page.href ? styles.selectPage : ""}
+            >
+              {page.label}
+            </Link>
+          ))}
+        </div>
+        <div className={styles.supportNav}>
+          <Link href="/" prefetch>
+            ← 돌아가기
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>

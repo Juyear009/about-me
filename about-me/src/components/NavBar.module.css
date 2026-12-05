@@ -92,3 +92,34 @@
     justify-content: space-between;
   }
 }
+
+.afk {
+  background-color: var(--afk-bg);
+  color: var(--afk-cream);
+}
+
+.afkMark {
+  margin-left: 4px;
+  font-weight: normal;
+  color: var(--afk-gold);
+}
+
+.afk .pageNav a {
+  color: var(--afk-muted);
+}
+
+.afk .pageNav a:hover {
+  color: var(--afk-gold);
+}
+
+.afk .selectPage {
+  color: var(--afk-cream) !important;
+}
+
+.afk .supportNav {
+  background-color: var(--afk-cream);
+}
+
+.afk .supportNav a {
+  color: var(--afk-bg);
+}

@@ -11,6 +11,15 @@
   /* 본문 최대 폭 */
   --content-w: 1000px;
   --content-wide: 1200px;
+
+  --afk-bg: #1f2a22;
+  --afk-paper: #efe6d2;
+  --afk-ink: #2a2620;
+  --afk-cream: #efe6d2;
+  --afk-muted: rgba(239, 230, 210, 0.55);
+  --afk-line: rgba(239, 230, 210, 0.14);
+  --afk-gold: #f0b23e;
+  --afk-rust: #d4603a;
 }
 
 ::-webkit-scrollbar {

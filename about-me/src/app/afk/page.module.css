@@ -1,0 +1,336 @@
+.scene {
+  position: relative;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+}
+
+.copy {
+  position: absolute;
+  z-index: 2;
+  top: clamp(130px, 14vh, 180px);
+  left: var(--page-x);
+  max-width: 460px;
+  animation: rise 0.8s 0.2s ease-out backwards;
+}
+
+.away {
+  font-size: clamp(22px, 2.2vw, 28px);
+  color: var(--afk-gold);
+}
+
+.title {
+  margin-top: 8px;
+  font-size: clamp(40px, 4.8vw, 72px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.des {
+  margin-top: 18px;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.8;
+  color: var(--afk-muted);
+  word-break: keep-all;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: fade 1.2s ease-out backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.light {
+  transition: opacity 0.5s ease;
+}
+
+.dark .light {
+  opacity: 0;
+}
+
+.bulb {
+  fill: #fff0c9;
+  transition: fill 0.4s ease;
+}
+
+.dark .bulb {
+  fill: #6f6656;
+}
+
+.dim {
+  fill: #070b09;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.dark .dim {
+  opacity: 0.38;
+}
+
+.lamp,
+.window,
+.hot {
+  cursor: pointer;
+  outline: none;
+}
+
+.lamp:focus-visible,
+.window:focus-visible,
+.hot:focus-visible {
+  outline: 2px dashed var(--afk-gold);
+  outline-offset: 6px;
+}
+
+.mobileLinks {
+  display: none;
+}
+
+.frame {
+  fill: none;
+  stroke: #d9ceb6;
+  stroke-width: 16;
+}
+
+.frameSolid {
+  fill: #d9ceb6;
+}
+
+.fold {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.18);
+  stroke-width: 3;
+}
+
+.litOn {
+  fill: #f0b23e;
+  opacity: 0.55;
+}
+
+.litOff {
+  fill: #f0b23e;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.clear .litOff {
+  opacity: 0.35;
+}
+
+.star {
+  fill: #efe6d2;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.clear .star {
+  opacity: 0.7;
+}
+
+.rain line {
+  stroke: rgba(214, 228, 232, 0.4);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: fall linear infinite;
+}
+
+.rain,
+.drops {
+  transition: opacity 1s ease;
+}
+
+.clear .rain,
+.clear .drops {
+  opacity: 0;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(520px);
+  }
+}
+
+.drops circle {
+  fill: rgba(214, 228, 232, 0.35);
+  animation: slide ease-in infinite;
+}
+
+@keyframes slide {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(200px);
+    opacity: 0;
+  }
+}
+
+.leaves {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+.steam {
+  fill: none;
+  stroke: rgba(239, 230, 210, 0.35);
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+.steamLate {
+  animation-delay: -1.6s;
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.grain {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.14);
+  stroke-width: 2;
+}
+
+.drawer {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 2;
+}
+
+.sticky {
+  font-size: 22px;
+  fill: #2a2620;
+}
+
+.hot > g,
+.hot > rect,
+.hot > image {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hit {
+  fill: transparent;
+}
+
+.hot > g,
+.hot > text {
+  pointer-events: none;
+}
+
+.hot:hover > g,
+.hot:focus-visible > g {
+  translate: 0 -6px;
+}
+
+.tag {
+  font-size: 26px;
+  fill: var(--afk-gold);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hot:hover .tag,
+.hot:focus-visible .tag {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .scene {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 120px;
+  }
+
+  .copy {
+    position: static;
+    padding: 0 var(--page-x);
+  }
+
+  .mobileLinks {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .mobileLinks a {
+    padding: 8px 14px;
+    border: 1px solid var(--afk-line);
+    border-radius: 100px;
+    color: var(--afk-cream);
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+  }
+
+  .art {
+    position: static;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 380px;
+  }
+
+  .tag {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain line,
+  .drops circle,
+  .leaves,
+  .steam {
+    animation: none;
+  }
+}
