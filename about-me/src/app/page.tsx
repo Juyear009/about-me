@@ -12,6 +12,7 @@ import SectionNav from "@/components/SectionNav";
 import CursorStage from "@/components/cursorStage/CursorStage";
 import { myfont } from "./fonts";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
@@ -258,6 +259,11 @@ export default function Home() {
           <p className={styles.mainTitle1} data-draw="title2">
             <SplitText text="JUYEAR" />
           </p>
+          <Link href="/afk" className={styles.afkLink} data-draw="afk">
+            <span className={styles.afkBadge}>AFK</span>
+            키보드 밖의 JUYEAR
+            <span className={styles.afkArrow}>→</span>
+          </Link>
         </div>
         <div
           className={`${styles.profileTilt} ${styles.hudCorners}`}

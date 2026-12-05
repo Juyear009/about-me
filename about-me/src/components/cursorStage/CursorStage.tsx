@@ -850,11 +850,13 @@ export default function CursorStage() {
         move(ctx, 4, vw * 0.5 - o.x, vh * 0.8 - o.y, 0.4, 0.8);
       }
 
+      const chip = find("afk");
+      const chipBox = chip ? doc(chip) : null;
       const area = {
         left: Math.min(t1.left, rp.left) - 28,
         top: Math.min(t1.top, rp.top) - 28,
         right: Math.max(t1.right, t2.right, rp.right) + 28,
-        bottom: Math.max(t2.bottom, rp.bottom) + 28,
+        bottom: Math.max(t2.bottom, rp.bottom, chipBox?.bottom ?? 0) + 28,
       };
       const frameAll = frame(ctx);
       move(ctx, 5, area.left - 40, area.top - 40, 0.3, 0.8);
@@ -869,7 +871,9 @@ export default function CursorStage() {
 
       move(ctx, 6, t1.right + 60, t1.top - 40, 0.15, 0.7);
       move(ctx, 6, t1.left + 80, t2.bottom + 40, 1.3, 0.7);
-      move(ctx, 6, rp.left - 30, rp.top + 50, 2.3, 0.7);
+      const afk = find("afk");
+      if (afk) popAction(ctx, afk, 6, 3.3);
+      else move(ctx, 6, rp.left - 30, rp.top + 50, 2.3, 0.7);
       const bar = toolbar(ctx);
       bar.pick("text", 0.05, false);
       bar.pick("image", 0.5, false);

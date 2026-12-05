@@ -709,3 +709,39 @@
     display: none;
   }
 }
+
+.afkLink {
+  margin-top: clamp(18px, 2.4vw, 30px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px 9px 9px;
+  border-radius: 100px;
+  background-color: #1f2a22;
+  color: #efe6d2;
+  font-size: clamp(13px, 1.05vw, 15px);
+  font-weight: bold;
+  text-decoration: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.afkLink:hover {
+  transform: translateY(-3px);
+}
+
+.afkBadge {
+  padding: 4px 9px;
+  border-radius: 100px;
+  background-color: #f0b23e;
+  color: #1f2a22;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.afkArrow {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.afkLink:hover .afkArrow {
+  transform: translateX(5px);
+}
