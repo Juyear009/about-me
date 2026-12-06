@@ -10,14 +10,13 @@ export type Place = {
   airport: string;
   lat: number;
   lng: number;
-  photos: string[];
 };
 
 export const HOME = {
-  city: "동탄",
-  cityEn: "DONGTAN",
-  lat: 37.2,
-  lng: 127.07,
+  city: "인천",
+  cityEn: "INCHEON",
+  lat: 37.46,
+  lng: 126.44,
 };
 
 const places: Place[] = [
@@ -33,7 +32,6 @@ const places: Place[] = [
     code: "410",
     lat: 33.38,
     lng: 126.55,
-    photos: [],
   },
   {
     id: "fukuoka",
@@ -47,7 +45,6 @@ const places: Place[] = [
     code: "392",
     lat: 33.59,
     lng: 130.4,
-    photos: [],
   },
   {
     id: "osaka",
@@ -61,7 +58,6 @@ const places: Place[] = [
     code: "392",
     lat: 34.69,
     lng: 135.5,
-    photos: [],
   },
   {
     id: "tokyo",
@@ -75,7 +71,6 @@ const places: Place[] = [
     code: "392",
     lat: 35.68,
     lng: 139.69,
-    photos: [],
   },
   {
     id: "sapporo",
@@ -89,7 +84,6 @@ const places: Place[] = [
     code: "392",
     lat: 43.06,
     lng: 141.35,
-    photos: [],
   },
   {
     id: "taipei",
@@ -103,7 +97,6 @@ const places: Place[] = [
     code: "158",
     lat: 25.03,
     lng: 121.56,
-    photos: [],
   },
   {
     id: "vietnam",
@@ -117,7 +110,6 @@ const places: Place[] = [
     code: "704",
     lat: 16.05,
     lng: 108.2,
-    photos: [],
   },
   {
     id: "san-francisco",
@@ -131,7 +123,6 @@ const places: Place[] = [
     code: "840",
     lat: 37.77,
     lng: -122.42,
-    photos: [],
   },
 ];
 

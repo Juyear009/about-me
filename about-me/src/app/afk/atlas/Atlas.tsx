@@ -17,7 +17,9 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import styles from "./page.module.css";
 import places, { HOME } from "@/data/places";
-import trips from "@/data/trips";
+import trips, { monthOfTrip } from "@/data/trips";
+import Image from "next/image";
+import Postcards, { PHOTO_SIZES, preloadPhotos } from "./Postcards";
 import { myfont } from "../../fonts";
 
 type Point = [number, number];
@@ -58,7 +60,9 @@ const yearOf = (date: string) => Number(date.slice(0, 4)) || null;
 const monthOf = (date: string) => Number(date.slice(5, 7)) || null;
 const years = Array.from(
   new Set(
-    trips.map((t) => yearOf(t.date)).filter((y): y is number => y !== null),
+    trips
+      .map((t) => yearOf(monthOfTrip(t)))
+      .filter((y): y is number => y !== null),
   ),
 ).sort((a, b) => b - a);
 
@@ -95,22 +99,30 @@ export default function Atlas() {
       trips
         .map((t, order) => {
           const p = places.find((x) => x.id === t.placeId)!;
-          return { ...p, ...t, order, km: km([p.lng, p.lat]) };
+          return {
+            ...p,
+            ...t,
+            order,
+            month: monthOfTrip(t),
+            km: km([p.lng, p.lat]),
+          };
         })
         .filter(
           (t) =>
             month === null ||
-            (yearOf(t.date) === year && monthOf(t.date) === month),
+            (yearOf(t.month) === year && monthOf(t.month) === month),
         )
-        .sort((a, b) => (b.date || "0").localeCompare(a.date || "0")),
+        .sort((a, b) => (b.month || "0").localeCompare(a.month || "0")),
     [year, month],
   );
   const counts = useMemo(
     () =>
       MONTHS.map(
         (m) =>
-          trips.filter((t) => yearOf(t.date) === year && monthOf(t.date) === m)
-            .length,
+          trips.filter(
+            (t) =>
+              yearOf(monthOfTrip(t)) === year && monthOf(monthOfTrip(t)) === m,
+          ).length,
       ),
     [year],
   );
@@ -369,8 +381,7 @@ export default function Atlas() {
     const pickTrip =
       trips
         .filter((t) => t.placeId === id)
-        .sort((a, b) => (b.date || "0").localeCompare(a.date || "0"))[0] ??
-      null;
+        .sort((a, b) => b.start.localeCompare(a.start))[0] ?? null;
     if (!pickTrip) return;
     if (pickTrip.id === selectedId && arrivedId === id) return;
     jump.current = true;
@@ -435,6 +446,10 @@ export default function Atlas() {
     if (hit) visit(hit.id);
   };
 
+  useEffect(() => {
+    if (trip) preloadPhotos(trip.photos);
+  }, [trip]);
+
   const arrived = selected && arrivedId === selected.id ? selected : null;
 
   return (
@@ -471,13 +486,15 @@ export default function Atlas() {
               transition={{ type: "spring", stiffness: 240, damping: 20 }}
             >
               <div className={styles.polaroid}>
-                {(trip?.photos[0] ?? arrived.photos[0]) ? (
-                  <div
-                    className={styles.photo}
-                    style={{
-                      backgroundImage: `url("${trip?.photos[0] ?? arrived.photos[0]}")`,
-                    }}
-                  />
+                {trip?.photos[0] ? (
+                  <div className={styles.photo}>
+                    <Image
+                      src={trip.photos[0].src}
+                      alt={trip.photos[0].caption}
+                      fill
+                      sizes={PHOTO_SIZES}
+                    />
+                  </div>
                 ) : (
                   <div className={`${styles.photo} ${styles.photoEmpty}`}>
                     <span className={myfont.className}>
@@ -490,6 +507,37 @@ export default function Atlas() {
                 </p>
               </div>
             </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className={styles.journal}>
+        <AnimatePresence mode="wait">
+          {arrived && trip ? (
+            <motion.div
+              key={trip.id}
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Postcards
+                trip={trip}
+                city={arrived.city}
+                country={arrived.country}
+                km={km([arrived.lng, arrived.lat])}
+              />
+            </motion.div>
+          ) : (
+            <motion.p
+              key="hint"
+              className={`${styles.journalHint} ${myfont.className}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              {selected ? "날아가는 중이에요…" : "← 왼쪽에서 티켓을 골라보세요"}
+            </motion.p>
           )}
         </AnimatePresence>
       </div>
@@ -584,7 +632,7 @@ export default function Atlas() {
                     </span>
                     <span>
                       <em>DATE</em>
-                      {t.date || "—"}
+                      {t.start || "—"}
                     </span>
                     <span>
                       <em>DISTANCE</em>
