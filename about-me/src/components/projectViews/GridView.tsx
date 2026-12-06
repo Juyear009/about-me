@@ -18,6 +18,7 @@ export default function GridView() {
               projectDes={p.des}
               skillTag={p.tags}
               imgSrc={p.img}
+              metric={p.metric}
             />
           ))}
         </div>

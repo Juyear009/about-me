@@ -18,11 +18,13 @@ export default function ProjectCard({
   projectDes,
   skillTag,
   imgSrc,
+  metric,
 }: {
   projectTitle: ProjectTitle;
   projectDes: string;
   skillTag: string[];
   imgSrc: string;
+  metric?: string;
 }) {
   const [open, setOpen] = useState<boolean>(false);
   const detail = projectDetails[projectTitle];
@@ -54,13 +56,16 @@ export default function ProjectCard({
           onClick={() => setOpen(true)}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
         >
-          <motion.p
-            className={styles.projectTitle}
-            layoutId={`${projectTitle}-title`}
-            transition={{ type: "spring", stiffness: 400, damping: 35 }}
-          >
-            {projectTitle}
-          </motion.p>
+          <div className={styles.titleRow}>
+            <motion.p
+              className={styles.projectTitle}
+              layoutId={`${projectTitle}-title`}
+              transition={{ type: "spring", stiffness: 400, damping: 35 }}
+            >
+              {projectTitle}
+            </motion.p>
+            {metric && <p className={styles.projectMetric}>{metric}</p>}
+          </div>
           <motion.p
             className={styles.projectDes}
             layoutId={`${projectTitle}-des`}

@@ -46,6 +46,22 @@
   padding-bottom: 12px;
 }
 
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.projectMetric {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: bold;
+  color: var(--accent);
+  text-align: right;
+  word-break: keep-all;
+}
+
 .projectMainImg {
   width: 100%;
   text-align: center;

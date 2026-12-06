@@ -84,7 +84,17 @@
   font-size: 13px;
   font-weight: bold;
   color: var(--accent);
-  white-space: nowrap;
+  text-align: right;
+  word-break: keep-all;
+}
+
+.tileInfo > div {
+  flex-shrink: 0;
+}
+
+.small .tileMetric {
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .tileHover {
@@ -136,10 +146,6 @@
   color: var(--accent);
 }
 
-.small .tileMetric {
-  display: none;
-}
-
 @media (max-width: 1024px) {
   .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -169,10 +175,6 @@
   .tileImg {
     aspect-ratio: 16 / 10;
     flex: none;
-  }
-
-  .small .tileMetric {
-    display: block;
   }
 }
 
