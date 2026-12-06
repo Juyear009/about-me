@@ -140,7 +140,7 @@ export default function Home() {
   const designWords = [
     "UI/UX",
     "디자인",
-    "블루",
+    "철학",
     "After Effect",
     "Illustrator",
     "INTJ",
@@ -420,9 +420,9 @@ export default function Home() {
               onClick={handleOthersClick}
             >
               <span className={styles.label}>OTHERS</span>
-              <p>RAG · FAISS · FASTAPI · EXPRESS · ARCHITECTURE</p>
-              <p>VERCEL · SUPABASE · POSTMAN · SWAGGER · NETWORK</p>
-              <p>FFMPEG · NOTION · GITHUB · PRISMA · FIREBASE</p>
+              <p>RAG · FASTAPI · EXPRESS · ARCHITECTURE · AWS · SENTRY · GRAFANA</p>
+              <p>VERCEL · SUPABASE · POSTMAN · SWAGGER · NETWORK · K6 · SDD</p>
+              <p>NOTION · GITHUB · PRISMA · FIREBASE · SLACK · JIRA · MARKETING</p>
             </div>
           </FadeIn>
         </div>
