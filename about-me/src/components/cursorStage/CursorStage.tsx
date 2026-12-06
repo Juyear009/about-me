@@ -1,7 +1,7 @@
 "use client";
 
-import { animate, motionValue, type AnimationSequence } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { AnimatePresence, animate, motion, motionValue, type AnimationSequence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import styles from "./CursorStage.module.css";
 import GlitchHover from "./GlitchHover";
 
@@ -61,6 +61,8 @@ export default function CursorStage() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const trailRef = useRef<HTMLCanvasElement | null>(null);
+  const skipRef = useRef<() => void>(() => {});
+  const [info, setInfo] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -948,7 +950,9 @@ export default function CursorStage() {
 
     let snapping: Section | null = null;
     let stay = true;
+    let skipped = false;
     const play = (section: Section) => {
+      if (skipped) return;
       const isHero = section.name === "hero";
       const snap = isHero || stay ? window.scrollY : snapOf(section);
       stay = false;
@@ -963,6 +967,10 @@ export default function CursorStage() {
       const startedAt = performance.now();
       const wait = () => {
         if (!alive) return;
+        if (skipped) {
+          snapping = null;
+          return;
+        }
         if (Math.abs(window.scrollY - snap) < 1.5 || performance.now() - startedAt > 1100) {
           snapping = null;
           begin(section, window.scrollY);
@@ -1018,6 +1026,7 @@ export default function CursorStage() {
         });
         running = null;
         sweep();
+        if (done.size === sections.length) setInfo(false);
         const direction = skip;
         skip = 0;
         pull = 0;
@@ -1031,8 +1040,29 @@ export default function CursorStage() {
       });
     };
 
+    const skipAll = () => {
+      if (skipped) return;
+      skipped = true;
+      setInfo(false);
+      sections.forEach(finish);
+      markDrawn(all);
+      if (running) {
+        running.ctx.helpers.style.visibility = "hidden";
+        running.controls.speed = 1000;
+      }
+      cursors.forEach((c, i) => {
+        if (inDock[i] || (running && running.used.includes(i))) return;
+        toDock(i);
+        const spot = dockSpot(i);
+        settle.set(i, animate(c, { x: [pos[i].x, spot.x], y: [pos[i].y, spot.y] }, { duration: 0.6, ease: EASE }));
+        pos[i] = spot;
+      });
+      sweep();
+    };
+    skipRef.current = skipAll;
+
     const check = () => {
-      if (running || snapping) return;
+      if (running || snapping || skipped) return;
       sections.forEach((section) => {
         if (!done.has(section.name) && rectOf(section).bottom <= 0) finish(section);
       });
@@ -1112,6 +1142,7 @@ export default function CursorStage() {
       }
       check();
       sweep();
+      if (done.size < sections.length) setInfo(true);
     };
     const onLoad = () =>
       requestAnimationFrame(() => requestAnimationFrame(() => alive && start()));
@@ -1305,6 +1336,28 @@ export default function CursorStage() {
       <GlitchHover />
       <canvas ref={trailRef} className={styles.trail} aria-hidden="true" />
       <div ref={dockRef} className={styles.dock} aria-hidden="true" />
+      <AnimatePresence>
+        {info && (
+          <motion.div
+            className={styles.info}
+            role="status"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <button type="button" className={styles.infoSkip} onClick={() => skipRef.current()}>
+              <span className={styles.infoIcon} aria-hidden="true">
+                i
+              </span>
+              애니메이션을 넘기려면 클릭해주세요
+            </button>
+            <button type="button" className={styles.infoClose} onClick={() => setInfo(false)} aria-label="안내 닫기">
+              ✕
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
