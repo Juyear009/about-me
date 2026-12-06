@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const AWAY_TITLE = "🥺 어디 가세요...";
+const AFK_AWAY_TITLE = "😊 또 놀러와요";
 
 /** 다른 탭으로 넘어가면 제목이 바뀐다 */
 export default function TabTitleEgg() {
@@ -13,7 +14,9 @@ export default function TabTitleEgg() {
     const onVisibilityChange = () => {
       if (document.hidden) {
         lastTitle.current = document.title;
-        document.title = AWAY_TITLE;
+        document.title = location.pathname.startsWith("/afk")
+          ? AFK_AWAY_TITLE
+          : AWAY_TITLE;
         return;
       }
       if (lastTitle.current) document.title = lastTitle.current;
