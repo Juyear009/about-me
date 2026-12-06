@@ -62,7 +62,7 @@ const timeline: TimelineBlock[] = [
       },
       {
         date: "2025.09",
-        text: "대학교 AI 챗봇 개발로 학보사 신문에 나오는 경험을 했어요.",
+        text: "SANGMYUNG AI 프로젝트로 학보사 신문에 나오는 경험을 했어요.",
       },
       {
         date: "2025.10",
@@ -76,11 +76,11 @@ const timeline: TimelineBlock[] = [
     entries: [
       {
         date: "2025.11",
-        text: "학교 전용 AI 챗봇을 배포해 나흘 만에 400명 가까운 학우가 사용했어요.",
+        text: "SANGMYUNG AI 프로젝트를 배포해 나흘 만에 400명 가까운 학우가 사용했어요.",
       },
       {
         date: "2025.12",
-        text: "코딩테스트 준비를 시작해 1000문제 가까이 풀며 플래티넘 5에 올랐어요.",
+        text: "코딩테스트를 위해 1000문제 가까이 풀며 플래티넘 5에 올랐어요.",
       },
       {
         date: "2026.01",
@@ -107,6 +107,24 @@ const timeline: TimelineBlock[] = [
       {
         date: "2026.09",
         text: "데이터 모델링과 SQL 활용을 다루는 국가공인 SQLD 자격증을 취득했어요.",
+      },
+      {
+        date: "2026.11",
+        text: "데이터 분석을 다루는 국가공인 ADsP 자격증을 취득했어요.",
+      },
+    ],
+  },
+  {
+    image: "/timelineImg/timeline_img6.jpg",
+    imageFirst: true,
+    entries: [
+      {
+        date: "2026.12",
+        text: "EAR 프로젝트를 총 사용자 2,700명과 글로벌 사용자 200명이라는 성과로 마무리했어요.",
+      },
+      {
+        date: "2027",
+        text: "SW개발병으로 군 복무를 시작해요. (예정)",
       },
     ],
   },
