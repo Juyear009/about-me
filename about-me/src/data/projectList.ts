@@ -26,7 +26,7 @@ const projectList: ProjectItem[] = [
     ],
     img: "ear_3.png",
     platform: "iOS · Android",
-    metric: "출시 2주 만에 가입자 500명+",
+    metric: "글로벌 진출 · 총 가입자 2,700명+",
   },
   {
     title: "SYNAPSE",
@@ -58,6 +58,7 @@ const projectList: ProjectItem[] = [
     ],
     img: "dismu_5.png",
     platform: "Web · Discord Bot",
+    metric: "운영 1년+",
   },
   {
     title: "HARU AI",
