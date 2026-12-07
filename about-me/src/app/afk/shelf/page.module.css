@@ -209,7 +209,7 @@
 
 .spread {
   position: relative;
-  height: min(680px, calc(100vh - 80px));
+  height: min(680px, calc(100vh - 140px));
   transform-style: preserve-3d;
 }
 
@@ -223,7 +223,8 @@
 }
 
 .pageRight,
-.leafBack {
+.leafBack,
+.pageSkin {
   background-color: var(--afk-paper);
   color: var(--afk-ink);
 }
@@ -240,9 +241,22 @@
     rgba(42, 38, 32, 0.16),
     rgba(42, 38, 32, 0) 9%
   );
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(42, 38, 32, 0.25) transparent;
+  overflow: hidden;
+}
+
+.measure {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measure .pageInner {
+  position: absolute;
+  inset: 0 0 auto;
 }
 
 .leaf {
@@ -275,6 +289,20 @@
   object-fit: cover;
 }
 
+.turnFront {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 0 6px 6px 0;
+  background-image: linear-gradient(
+    90deg,
+    rgba(42, 38, 32, 0.16),
+    rgba(42, 38, 32, 0) 9%
+  );
+  overflow: hidden;
+}
+
 .leafShade {
   position: absolute;
   inset: 0;
@@ -289,13 +317,101 @@
     rgba(42, 38, 32, 0.16),
     rgba(42, 38, 32, 0) 9%
   );
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(42, 38, 32, 0.25) transparent;
+  overflow: hidden;
 }
 
 .pageInner {
-  padding: clamp(32px, 4vw, 52px) clamp(30px, 3.6vw, 48px);
+  position: relative;
+  height: 100%;
+  padding: clamp(32px, 4vw, 52px) clamp(30px, 3.6vw, 48px) 64px;
+}
+
+.pageInner > :first-child {
+  padding-top: 0;
+}
+
+.folio {
+  position: absolute;
+  bottom: 26px;
+  left: clamp(30px, 3.6vw, 48px);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgba(42, 38, 32, 0.4);
+}
+
+.folioRight {
+  left: auto;
+  right: clamp(30px, 3.6vw, 48px);
+}
+
+.pager {
+  position: absolute;
+  left: 50%;
+  bottom: -62px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--afk-muted);
+}
+
+.pager button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--afk-line);
+  border-radius: 50%;
+  background-color: rgba(239, 230, 210, 0.08);
+  color: var(--afk-cream);
+  font-size: 15px;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.pager button:hover:not(:disabled) {
+  background-color: rgba(239, 230, 210, 0.18);
+}
+
+.pager button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.section {
+  padding-top: 30px;
+}
+
+.flow {
+  padding-top: 14px;
+}
+
+.quoteWrap {
+  margin: 0;
+}
+
+.quotePage {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: rgba(42, 38, 32, 0.45);
+  text-align: right;
+}
+
+.pull {
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--afk-rust);
+  font-size: 18px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.question {
+  font-size: 18px;
+  line-height: 1.7;
+  word-break: keep-all;
 }
 
 .noteKicker {
@@ -356,22 +472,23 @@
   color: var(--afk-rust);
 }
 
-.quote {
+.label + * {
   margin-top: 12px;
-  font-size: clamp(19px, 1.7vw, 22px);
+}
+
+.quote {
+  font-size: clamp(17px, 1.5vw, 19px);
   line-height: 1.75;
   word-break: keep-all;
 }
 
 .text {
-  margin-top: 12px;
-  font-size: 16.5px;
+  font-size: 15.5px;
   line-height: 1.9;
   word-break: keep-all;
 }
 
 .pending {
-  margin-top: 8px;
   font-size: 24px;
   color: rgba(42, 38, 32, 0.45);
 }
@@ -391,7 +508,8 @@
     place-items: start center;
   }
 
-  .sheet .pageInner + .pageInner {
-    padding-top: 0;
+  .sheet .pageInner {
+    height: auto;
+    padding-bottom: 40px;
   }
 }

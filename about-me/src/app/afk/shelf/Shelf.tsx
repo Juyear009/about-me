@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -44,23 +47,40 @@ function Book3D({ book, className }: { book: Book; className?: string }) {
 const OPEN = { type: "spring", stiffness: 42, damping: 14, mass: 1 } as const;
 const SLIDE = { type: "spring", stiffness: 70, damping: 18 } as const;
 
-function Lines({ items, empty }: { items: string[]; empty: string }) {
-  if (!items.length)
-    return <p className={`${styles.pending} ${myfont.className}`}>{empty}</p>;
-  return (
-    <>
-      {items.map((text) => (
-        <p key={text} className={styles.text}>
-          {text}
-        </p>
-      ))}
-    </>
+type Block = {
+  kind: "head" | "quote" | "text" | "pull" | "question" | "empty";
+  text?: string;
+  page?: number;
+  label?: string;
+};
+
+function blocksOf(book: Book): Block[] {
+  const out: Block[] = [{ kind: "head" }];
+  const section = (label: string, items: Block[], empty: string) => {
+    if (!items.length) out.push({ kind: "empty", text: empty, label });
+    items.forEach((b, i) => out.push(i ? b : { ...b, label }));
+  };
+  section(
+    "기억에 남는 문장",
+    book.quotes.map((q) => ({ kind: "quote", text: q.text, page: q.page })),
+    "아직 고르는 중이에요.",
   );
+  section(
+    "느낀 점",
+    book.thoughts.map((t) => ({ kind: t.startsWith("“") ? "pull" : "text", text: t })),
+    "아직 정리하는 중이에요.",
+  );
+  section(
+    "남은 질문",
+    book.questions.map((q) => ({ kind: "question", text: q })),
+    "이것도 아직이요.",
+  );
+  return out;
 }
 
-function LeftPage({ book }: { book: Book }) {
+function Head({ book }: { book: Book }) {
   return (
-    <div className={styles.pageInner}>
+    <div>
       <p className={`${styles.noteKicker} ${myfont.className}`}>독서 노트</p>
       <h2 className={`${styles.noteTitle} ${serif.className}`}>{book.title}</h2>
       {book.subtitle && <p className={styles.noteSub}>{book.subtitle}</p>}
@@ -88,31 +108,60 @@ function LeftPage({ book }: { book: Book }) {
           </dd>
         </div>
       </dl>
-      <section className={styles.block}>
-        <p className={styles.label}>기억에 남은 문장</p>
-        {book.quotes.map((q) => (
-          <p key={q} className={`${styles.quote} ${serif.className}`}>
-            “{q}”
-          </p>
-        ))}
-      </section>
     </div>
   );
 }
 
-function RightPage({ book }: { book: Book }) {
+function BlockView({ block, book }: { block: Block; book: Book }) {
+  if (block.kind === "head") return <Head book={book} />;
   return (
-    <div className={styles.pageInner}>
-      <section>
-        <p className={styles.label}>느낀 점</p>
-        <Lines items={book.thoughts} empty="아직 정리하는 중이에요." />
-      </section>
-      <section className={styles.block}>
-        <p className={styles.label}>남은 질문</p>
-        <Lines items={book.questions} empty="이것도 아직이요." />
-      </section>
+    <div className={block.label ? styles.section : styles.flow}>
+      {block.label && <p className={styles.label}>{block.label}</p>}
+      {block.kind === "quote" && (
+        <blockquote className={styles.quoteWrap}>
+          <p className={`${styles.quote} ${serif.className}`}>“{block.text}”</p>
+          <cite className={styles.quotePage}>p.{block.page}</cite>
+        </blockquote>
+      )}
+      {block.kind === "text" && <p className={styles.text}>{block.text}</p>}
+      {block.kind === "pull" && <p className={`${styles.pull} ${serif.className}`}>{block.text}</p>}
+      {block.kind === "question" && <p className={`${styles.question} ${serif.className}`}>{block.text}</p>}
+      {block.kind === "empty" && <p className={`${styles.pending} ${myfont.className}`}>{block.text}</p>}
     </div>
   );
+}
+
+function Page({ book, blocks, pages, index }: { book: Book; blocks: Block[]; pages: number[][]; index: number }) {
+  const items = pages[index];
+  return (
+    <div className={styles.pageInner}>
+      {items?.map((i) => <BlockView key={i} block={blocks[i]} book={book} />)}
+      {items && <span className={`${styles.folio} ${index % 2 ? styles.folioRight : ""}`}>{index + 1}</span>}
+    </div>
+  );
+}
+
+function paginate(measure: HTMLDivElement) {
+  const inner = measure.firstElementChild as HTMLElement;
+  const cs = getComputedStyle(inner);
+  const avail = measure.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const result: number[][] = [];
+  let cur: number[] = [];
+  let used = 0;
+  Array.from(inner.children).forEach((el, i) => {
+    const node = el as HTMLElement;
+    const h = node.offsetHeight;
+    const lead = parseFloat(getComputedStyle(node).paddingTop);
+    if (cur.length && used + h > avail) {
+      result.push(cur);
+      cur = [];
+      used = 0;
+    }
+    cur.push(i);
+    used += cur.length === 1 ? h - lead : h;
+  });
+  if (cur.length) result.push(cur);
+  return result;
 }
 
 const query = "(max-width: 768px)";
@@ -128,6 +177,47 @@ function OpenBook({ book, onClose }: { book: Book; onClose: () => void }) {
     () => window.matchMedia(query).matches,
     () => false,
   );
+  const blocks = useMemo(() => blocksOf(book), [book]);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState<number[][]>(() => [blocks.map((_, i) => i)]);
+  const [spread, setSpread] = useState(0);
+  const [turn, setTurn] = useState<0 | 1 | -1>(0);
+  const last = Math.ceil(pages.length / 2) - 1;
+  const at = Math.min(spread, last);
+
+  useLayoutEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+    const run = () => setPages(paginate(el));
+    run();
+    document.fonts.ready.then(run);
+    const ro = new ResizeObserver(run);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [blocks, narrow]);
+
+  const flip = useCallback(
+    (dir: 1 | -1) => {
+      if (turn) return;
+      if (dir === 1 ? at >= last : at <= 0) return;
+      setTurn(dir);
+    },
+    [turn, at, last],
+  );
+
+  useEffect(() => {
+    if (narrow) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") flip(1);
+      if (e.key === "ArrowLeft") flip(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [flip, narrow]);
+
+  const left = turn === -1 ? 2 * at - 2 : 2 * at;
+  const right = turn === 1 ? 2 * at + 3 : 2 * at + 1;
+  const page = (index: number) => <Page book={book} blocks={blocks} pages={pages} index={index} />;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -175,8 +265,11 @@ function OpenBook({ book, onClose }: { book: Book; onClose: () => void }) {
           exit={{ y: 40, opacity: 0 }}
           transition={SLIDE}
         >
-          <LeftPage book={book} />
-          <RightPage book={book} />
+          <div className={styles.pageInner}>
+            {blocks.map((b, i) => (
+              <BlockView key={i} block={b} book={book} />
+            ))}
+          </div>
         </motion.article>
       ) : (
         <div className={styles.desk} onClick={(e) => e.stopPropagation()}>
@@ -199,9 +292,14 @@ function OpenBook({ book, onClose }: { book: Book; onClose: () => void }) {
               opacity: { duration: 0.3 },
             }}
           >
-            <div className={styles.pageRight}>
-              <RightPage book={book} />
+            <div className={styles.measure} ref={measureRef} aria-hidden>
+              <div className={styles.pageInner}>
+                {blocks.map((b, i) => (
+                  <BlockView key={i} block={b} book={book} />
+                ))}
+              </div>
             </div>
+            <div className={styles.pageRight}>{page(right)}</div>
             <motion.div
               className={styles.leaf}
               initial={{ rotateY: 0 }}
@@ -230,11 +328,46 @@ function OpenBook({ book, onClose }: { book: Book; onClose: () => void }) {
                   }}
                 />
               </div>
-              <div className={styles.leafBack}>
-                <LeftPage book={book} />
-              </div>
+              <div className={styles.leafBack}>{page(left)}</div>
             </motion.div>
+            {turn !== 0 && (
+              <motion.div
+                key={`${at}-${turn}`}
+                className={styles.leaf}
+                style={{ z: 1 }}
+                initial={{ rotateY: turn === 1 ? 0 : -180 }}
+                animate={{ rotateY: turn === 1 ? -180 : 0 }}
+                transition={{ type: "spring", stiffness: 60, damping: 16 }}
+                onAnimationComplete={() => {
+                  setSpread(at + turn);
+                  setTurn(0);
+                }}
+              >
+                <div className={`${styles.turnFront} ${styles.pageSkin}`}>
+                  {page(turn === 1 ? 2 * at + 1 : 2 * at - 1)}
+                </div>
+                <div className={styles.leafBack}>{page(turn === 1 ? 2 * at + 2 : 2 * at)}</div>
+              </motion.div>
+            )}
           </motion.div>
+          {last > 0 && (
+            <motion.nav
+              className={styles.pager}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.9 } }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            >
+              <button type="button" onClick={() => flip(-1)} disabled={at <= 0} aria-label="이전 장">
+                ←
+              </button>
+              <span>
+                {at + 1} / {last + 1}
+              </span>
+              <button type="button" onClick={() => flip(1)} disabled={at >= last} aria-label="다음 장">
+                →
+              </button>
+            </motion.nav>
+          )}
         </div>
       )}
     </motion.div>
