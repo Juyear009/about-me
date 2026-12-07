@@ -121,5 +121,11 @@
 }
 
 .afk .supportNav a {
+  padding: 7px 12px 9px;
   color: var(--afk-bg);
+}
+
+.backArrow {
+  display: inline-block;
+  translate: 0 -0.12em;
 }

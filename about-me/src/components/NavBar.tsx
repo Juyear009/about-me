@@ -44,7 +44,7 @@ export default function NavBar() {
         </div>
         <div className={styles.supportNav}>
           <Link href="/" prefetch>
-            ← 돌아가기
+            <span className={styles.backArrow}>←</span> 돌아가기
           </Link>
         </div>
       </div>

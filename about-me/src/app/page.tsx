@@ -261,7 +261,7 @@ export default function Home() {
           </p>
           <Link href="/afk" className={styles.afkLink} data-draw="afk">
             <span className={styles.afkBadge}>AFK</span>
-            키보드 밖의 JUYEAR
+            <span className={styles.afkText}>키보드 밖의 JUYEAR</span>
             <span className={styles.afkArrow}>→</span>
           </Link>
         </div>
