@@ -59,6 +59,68 @@
   animation: rise 0.9s 0.1s ease-out backwards;
 }
 
+.lapseHud {
+  padding-top: 32px;
+  text-align: right;
+  color: var(--afk-cream);
+}
+
+.lapseDate {
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.lapseCity {
+  margin-top: 4px;
+  font-size: clamp(26px, 2.4vw, 32px);
+  color: var(--afk-gold);
+}
+
+.lapseCity span {
+  color: var(--afk-muted);
+}
+
+.lapseCount {
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--afk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lapseButton {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 11px;
+  border: 1px solid var(--afk-line);
+  border-radius: 999px;
+  background-color: rgba(28, 36, 30, 0.85);
+  color: var(--afk-cream);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.lapseButton:hover {
+  background-color: rgba(52, 62, 54, 0.95);
+}
+
+.lapseButton svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
 .globe {
   display: block;
   cursor: grab;

@@ -16,8 +16,8 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import styles from "./page.module.css";
-import places, { HOME, ORIGINS } from "@/data/places";
-import trips, { monthOfTrip } from "@/data/trips";
+import places, { HOME, ORIGINS, type Place } from "@/data/places";
+import trips, { monthOfTrip, type Trip } from "@/data/trips";
 import Image from "next/image";
 import Postcards, { PHOTO_SIZES, preloadPhotos } from "./Postcards";
 import { myfont } from "../../fonts";
@@ -69,6 +69,18 @@ const years = Array.from(
   ),
 ).sort((a, b) => b - a);
 
+const EASE = [0.65, 0, 0.35, 1] as const;
+const zoomFor = (to: Point) =>
+  Math.max(1, Math.min(5.5, 1.15 / geoDistance(home, to)));
+const chronological = [...trips].sort((a, b) => a.start.localeCompare(b.start));
+
+type Lapse = {
+  index: number;
+  trip: Trip | null;
+  place: Place | null;
+  done: boolean;
+};
+
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
@@ -82,7 +94,15 @@ export default function Atlas() {
   const [month, setMonth] = useState<number | null>(null);
   const [arrivedId, setArrivedId] = useState<string | null>(null);
   const center = useRef<Point>([135, 28]);
-  const flight = useRef<{ id: string; progress: number } | null>(null);
+  const flight = useRef<{
+    id: string;
+    from: Point;
+    to: Point;
+    progress: number;
+  } | null>(null);
+  const reveal = useRef<Set<string> | null>(null);
+  const lapseRun = useRef<(() => void) | null>(null);
+  const [lapse, setLapse] = useState<Lapse | null>(null);
   const dragging = useRef(false);
   const zoom = useRef(1);
   const projector = useRef<GeoProjection | null>(null);
@@ -166,7 +186,12 @@ export default function Atlas() {
       geoDistance(p, center.current) < Math.PI / 2 - 0.05;
 
     const draw = () => {
-      if (!dragging.current && !flight.current && !selectedRef.current) {
+      if (
+        !dragging.current &&
+        !flight.current &&
+        !selectedRef.current &&
+        !lapseRun.current
+      ) {
         center.current = [center.current[0] + 0.06, center.current[1]];
       }
       projection
@@ -200,10 +225,15 @@ export default function Atlas() {
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      const shown = reveal.current
+        ? new Set(
+            places.filter((p) => reveal.current!.has(p.id)).map((p) => p.code),
+          )
+        : visited;
       for (const c of countries) {
         ctx.beginPath();
         path(c);
-        ctx.fillStyle = visited.has(String(c.id))
+        ctx.fillStyle = shown.has(String(c.id))
           ? COLORS.visited
           : COLORS.land;
         ctx.fill();
@@ -217,6 +247,7 @@ export default function Atlas() {
       ctx.lineWidth = 1.4;
       for (const p of places) {
         if (flight.current?.id === p.id) continue;
+        if (reveal.current && !reveal.current.has(p.id)) continue;
         ctx.beginPath();
         path({ type: "LineString", coordinates: [home, [p.lng, p.lat]] });
         ctx.stroke();
@@ -224,44 +255,41 @@ export default function Atlas() {
       ctx.setLineDash([]);
 
       if (flight.current) {
-        const target = places.find((p) => p.id === flight.current?.id);
-        if (target) {
-          const interp = geoInterpolate(home, [target.lng, target.lat]);
-          const steps = Math.max(2, Math.round(flight.current.progress * 60));
-          const coords = Array.from({ length: steps + 1 }, (_, i) =>
-            interp((i / steps) * flight.current!.progress),
-          );
-          ctx.beginPath();
-          path({ type: "LineString", coordinates: coords });
-          ctx.strokeStyle = COLORS.flight;
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = "round";
-          ctx.stroke();
+        const interp = geoInterpolate(flight.current.from, flight.current.to);
+        const steps = Math.max(2, Math.round(flight.current.progress * 60));
+        const coords = Array.from({ length: steps + 1 }, (_, i) =>
+          interp((i / steps) * flight.current!.progress),
+        );
+        ctx.beginPath();
+        path({ type: "LineString", coordinates: coords });
+        ctx.strokeStyle = COLORS.flight;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.stroke();
 
-          const now = interp(flight.current.progress);
-          const ahead = interp(Math.min(1, flight.current.progress + 0.01));
-          const a = projection(now);
-          const b = projection(ahead);
-          if (PLANE && a && b && flight.current.progress < 1 && visible(now)) {
-            const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-            ctx.save();
-            ctx.translate(a[0], a[1]);
-            ctx.rotate(angle);
-            ctx.rotate(Math.PI / 2);
-            ctx.scale(1.5, 1.5);
-            ctx.translate(-11.5, -12);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-            ctx.translate(2, 3);
-            ctx.fill(PLANE);
-            ctx.translate(-2, -3);
-            ctx.fillStyle = COLORS.ink;
-            ctx.strokeStyle = COLORS.ocean;
-            ctx.lineWidth = 1;
-            ctx.lineJoin = "round";
-            ctx.stroke(PLANE);
-            ctx.fill(PLANE);
-            ctx.restore();
-          }
+        const now = interp(flight.current.progress);
+        const ahead = interp(Math.min(1, flight.current.progress + 0.01));
+        const a = projection(now);
+        const b = projection(ahead);
+        if (PLANE && a && b && flight.current.progress < 1 && visible(now)) {
+          const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+          ctx.save();
+          ctx.translate(a[0], a[1]);
+          ctx.rotate(angle);
+          ctx.rotate(Math.PI / 2);
+          ctx.scale(1.5, 1.5);
+          ctx.translate(-11.5, -12);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+          ctx.translate(2, 3);
+          ctx.fill(PLANE);
+          ctx.translate(-2, -3);
+          ctx.fillStyle = COLORS.ink;
+          ctx.strokeStyle = COLORS.ocean;
+          ctx.lineWidth = 1;
+          ctx.lineJoin = "round";
+          ctx.stroke(PLANE);
+          ctx.fill(PLANE);
+          ctx.restore();
         }
       }
 
@@ -278,7 +306,8 @@ export default function Atlas() {
         ctx.stroke();
       };
       for (const p of places)
-        dot(
+        if (!reveal.current || reveal.current.has(p.id))
+          dot(
           [p.lng, p.lat],
           COLORS.flight,
           p.id === selectedRef.current ? 6 : 4,
@@ -313,7 +342,7 @@ export default function Atlas() {
     const mid = route(0.5);
     const pan = geoInterpolate(start, mid);
     const fromZoom = zoom.current;
-    const toZoom = Math.max(1, Math.min(5.5, 1.15 / geoDistance(home, to)));
+    const toZoom = zoomFor(to);
     let cancelled = false;
 
     if (jump.current) {
@@ -339,7 +368,7 @@ export default function Atlas() {
       };
     }
 
-    flight.current = { id: selected.id, progress: 0 };
+    flight.current = { id: selected.id, from: home, to, progress: 0 };
 
     const run = async () => {
       const turn = animate(0, 1, {
@@ -375,7 +404,103 @@ export default function Atlas() {
     };
   }, [selected]);
 
+  const resetZoom = () => {
+    const from = zoom.current;
+    animate(0, 1, {
+      duration: 0.9,
+      ease: EASE,
+      onUpdate: (t) => {
+        zoom.current = from + (1 - from) * t;
+      },
+    });
+  };
+
+  const stopLapse = () => {
+    if (!lapseRun.current) return false;
+    lapseRun.current();
+    lapseRun.current = null;
+    flight.current = null;
+    reveal.current = null;
+    setLapse(null);
+    return true;
+  };
+
+  useEffect(() => () => lapseRun.current?.(), []);
+
+  const startLapse = async () => {
+    stopLapse();
+    let cancelled = false;
+    const controls: { stop: () => void }[] = [];
+    lapseRun.current = () => {
+      cancelled = true;
+      controls.forEach((c) => c.stop());
+    };
+    const play = (
+      duration: number,
+      ease: typeof EASE | "linear",
+      onUpdate: (t: number) => void,
+    ) => {
+      const c = animate(0, 1, { duration, ease, onUpdate });
+      controls.push(c);
+      return c;
+    };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const hadSelection = selectedRef.current !== null;
+    setSelectedId(null);
+    setArrivedId(null);
+    reveal.current = new Set();
+    setLapse({ index: -1, trip: null, place: null, done: false });
+    if (hadSelection) await wait(950);
+
+    for (let i = 0; i < chronological.length; i++) {
+      if (cancelled) return;
+      const trip = chronological[i];
+      const place = places.find((p) => p.id === trip.placeId)!;
+      const to: Point = [place.lng, place.lat];
+      const mid = geoInterpolate(home, to)(0.5) as Point;
+      const pan = geoInterpolate(center.current, mid);
+      const fromZoom = zoom.current;
+      const toZoom = zoomFor(to);
+      setLapse({ index: i, trip, place, done: false });
+      await play(0.8, EASE, (t) => {
+        center.current = pan(t) as Point;
+        zoom.current = fromZoom + (toZoom - fromZoom) * t;
+      });
+      if (cancelled) return;
+      const duration = Math.min(2.2, 0.9 + km(to) / 7000);
+      const out = geoInterpolate(mid, to);
+      flight.current = { id: place.id, from: home, to, progress: 0 };
+      await play(duration, "linear", (t) => {
+        const e = easeInOut(t);
+        if (flight.current) flight.current.progress = e;
+        center.current = out(e) as Point;
+      });
+      if (cancelled) return;
+      reveal.current?.add(place.id);
+      await wait(650);
+      if (cancelled) return;
+      const back = geoInterpolate(to, mid);
+      flight.current = { id: place.id, from: to, to: home, progress: 0 };
+      await play(duration, "linear", (t) => {
+        const e = easeInOut(t);
+        if (flight.current) flight.current.progress = e;
+        center.current = back(e) as Point;
+      });
+      if (cancelled) return;
+      flight.current = null;
+    }
+
+    resetZoom();
+    setLapse({ index: chronological.length, trip: null, place: null, done: true });
+    await wait(2600);
+    if (cancelled) return;
+    lapseRun.current = null;
+    reveal.current = null;
+    setLapse(null);
+  };
+
   const pick = (id: string) => {
+    stopLapse();
     setArrivedId(null);
     setSelectedId((cur) => (cur === id ? null : id));
   };
@@ -387,6 +512,7 @@ export default function Atlas() {
         .sort((a, b) => b.start.localeCompare(a.start))[0] ?? null;
     if (!pickTrip) return;
     if (pickTrip.id === selectedId && arrivedId === id) return;
+    stopLapse();
     jump.current = true;
     setArrivedId(null);
     setSelectedId(pickTrip.id);
@@ -423,6 +549,7 @@ export default function Atlas() {
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (flight.current && flight.current.progress < 1) return;
+    if (lapseRun.current) return;
     dragging.current = true;
     last.current = { x: e.clientX, y: e.clientY };
     down.current = { x: e.clientX, y: e.clientY };
@@ -478,6 +605,26 @@ export default function Atlas() {
           aria-label="다녀온 곳이 표시된 지구본"
           role="img"
         />
+        <button
+          type="button"
+          className={styles.lapseButton}
+          onClick={() => {
+            if (stopLapse()) resetZoom();
+            else startLapse();
+          }}
+          aria-pressed={!!lapse}
+        >
+          {lapse ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" />
+            </svg>
+          )}
+          {lapse ? "멈추기" : "타임랩스"}
+        </button>
         <AnimatePresence>
           {arrived && (
             <motion.div
@@ -516,7 +663,52 @@ export default function Atlas() {
 
       <div className={styles.journal}>
         <AnimatePresence mode="wait">
-          {arrived && trip ? (
+          {lapse ? (
+            <motion.div
+              key="lapse"
+              className={styles.lapseHud}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={lapse.done ? "done" : (lapse.trip?.id ?? "ready")}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  {lapse.done ? (
+                    <p className={`${styles.lapseCity} ${myfont.className}`}>
+                      {chronological.length}번 떠났다가 돌아왔어요
+                    </p>
+                  ) : lapse.trip && lapse.place ? (
+                    <>
+                      <p className={styles.lapseDate}>
+                        {lapse.trip.start.slice(0, 7)}
+                      </p>
+                      <p className={`${styles.lapseCity} ${myfont.className}`}>
+                        {lapse.place.city}
+                        {lapse.trip.with[0] && (
+                          <span> · {lapse.trip.with[0]}</span>
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <p className={`${styles.lapseCity} ${myfont.className}`}>
+                      처음부터 다시 떠나볼게요
+                    </p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+              {!lapse.done && (
+                <p className={styles.lapseCount}>
+                  {Math.max(0, lapse.index + 1)} / {chronological.length}
+                </p>
+              )}
+            </motion.div>
+          ) : arrived && trip ? (
             <motion.div
               key={trip.id}
               initial={{ opacity: 0, x: -24 }}
