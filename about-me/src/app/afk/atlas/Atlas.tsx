@@ -16,7 +16,7 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import styles from "./page.module.css";
-import places, { HOME } from "@/data/places";
+import places, { HOME, ORIGINS } from "@/data/places";
 import trips, { monthOfTrip } from "@/data/trips";
 import Image from "next/image";
 import Postcards, { PHOTO_SIZES, preloadPhotos } from "./Postcards";
@@ -34,6 +34,10 @@ const visited = new Set(places.map((p) => p.code));
 const home: Point = [HOME.lng, HOME.lat];
 const graticule = geoGraticule10();
 const km = (to: Point) => Math.round(geoDistance(home, to) * 6371);
+const kmFrom = (p: { from: string; lng: number; lat: number }) => {
+  const o = ORIGINS[p.from] ?? HOME;
+  return Math.round(geoDistance([o.lng, o.lat], [p.lng, p.lat]) * 6371);
+};
 
 const COLORS = {
   ocean: "#efe6d2",
@@ -53,7 +57,6 @@ const PLANE =
         "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
       );
 
-const FROM: Record<string, string> = { ICN: "인천", GMP: "김포" };
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 const yearOf = (date: string) => Number(date.slice(0, 4)) || null;
@@ -104,7 +107,7 @@ export default function Atlas() {
             ...t,
             order,
             month: monthOfTrip(t),
-            km: km([p.lng, p.lat]),
+            km: kmFrom(p),
           };
         })
         .filter(
@@ -112,7 +115,7 @@ export default function Atlas() {
             month === null ||
             (yearOf(t.month) === year && monthOf(t.month) === month),
         )
-        .sort((a, b) => (b.month || "0").localeCompare(a.month || "0")),
+        .sort((a, b) => b.start.localeCompare(a.start)),
     [year, month],
   );
   const counts = useMemo(
@@ -525,7 +528,8 @@ export default function Atlas() {
                 trip={trip}
                 city={arrived.city}
                 country={arrived.country}
-                km={km([arrived.lng, arrived.lat])}
+                from={ORIGINS[arrived.from]?.city ?? HOME.city}
+                km={kmFrom(arrived)}
               />
             </motion.div>
           ) : (
@@ -608,7 +612,7 @@ export default function Atlas() {
                     <span className={styles.leg}>
                       <span className={styles.code}>{t.from}</span>
                       <span className={styles.place}>
-                        {FROM[t.from] ?? t.from}
+                        {ORIGINS[t.from]?.city ?? t.from}
                       </span>
                     </span>
                     <span className={styles.path} aria-hidden="true">

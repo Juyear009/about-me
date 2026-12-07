@@ -13,17 +13,26 @@ export type Trip = {
   photos: Postcard[];
 };
 
-const blank = { start: "", end: "", with: [], note: "", photos: [] };
+const trip = (id: string, placeId: string, start: string, end: string, ...people: string[]): Trip => ({
+  id,
+  placeId,
+  start,
+  end,
+  with: people,
+  note: "",
+  photos: [],
+});
 
 const trips: Trip[] = [
-  { id: "jeju-1", placeId: "jeju", ...blank },
-  { id: "fukuoka-1", placeId: "fukuoka", ...blank },
-  { id: "osaka-1", placeId: "osaka", ...blank },
-  { id: "tokyo-1", placeId: "tokyo", ...blank },
-  { id: "sapporo-1", placeId: "sapporo", ...blank },
-  { id: "taipei-1", placeId: "taipei", ...blank },
-  { id: "vietnam-1", placeId: "vietnam", ...blank },
-  { id: "san-francisco-1", placeId: "san-francisco", ...blank },
+  trip("osaka-2027-01", "osaka", "2027.01.04", "2027.01.07", "동네 친구 5명"),
+  trip("shanghai-2026-12", "shanghai", "2026.12.19", "2026.12.22", "가족 4명"),
+  trip("fukuoka-2026-05", "fukuoka", "2026.05.17", "2026.05.19", "가족 5명"),
+  trip("tokyo-2026-04", "tokyo", "2026.04.10", "2026.04.12", "동네 친구 2명"),
+  trip("jeju-2025-08", "jeju", "2025.08.26", "2025.08.29", "가족 5명"),
+  trip("sapporo-2025-08", "sapporo", "2025.08.19", "2025.08.23", "대학교 친구 4명"),
+  trip("san-francisco-2025-02", "san-francisco", "2025.02.01", "2025.02.07", "대학교 해외 연수 동기들"),
+  trip("taipei-2024-07", "taipei", "2024.07.02", "2024.07.05", "가족 5명"),
+  trip("danang-2023-12", "danang", "2023.12.18", "2023.12.21", "가족 5명"),
 ];
 
 export const monthOfTrip = (trip: Trip) => trip.start.slice(0, 7);

@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import type { Postcard } from "@/data/trips";
 import styles from "./page.module.css";
 import type { Trip } from "@/data/trips";
-import { HOME } from "@/data/places";
 import { myfont, serif } from "../../fonts";
 
 const DEPTH = 5;
@@ -176,11 +175,13 @@ export default function Postcards({
   trip,
   city,
   country,
+  from,
   km,
 }: {
   trip: Trip;
   city: string;
   country: string;
+  from: string;
   km: number;
 }) {
   const cards = trip.photos.length
@@ -381,7 +382,7 @@ export default function Postcards({
           <div>
             <dt>거리</dt>
             <dd>
-              {HOME.city}에서 {km.toLocaleString("ko-KR")}km
+              {from}에서 {km.toLocaleString("ko-KR")}km
             </dd>
           </div>
         </dl>

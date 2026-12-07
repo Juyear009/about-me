@@ -19,7 +19,25 @@ export const HOME = {
   lng: 126.44,
 };
 
+export const ORIGINS: Record<string, { city: string; lat: number; lng: number }> = {
+  ICN: { city: "인천", lat: 37.46, lng: 126.44 },
+  GMP: { city: "김포", lat: 37.56, lng: 126.8 },
+};
+
 const places: Place[] = [
+  {
+    id: "shanghai",
+    from: "ICN",
+    airport: "PVG",
+    city: "상하이",
+    cityEn: "SHANGHAI",
+    country: "중국",
+    countryEn: "CHINA",
+    iso: "CHN",
+    code: "156",
+    lat: 31.23,
+    lng: 121.47,
+  },
   {
     id: "jeju",
     from: "GMP",
@@ -99,11 +117,11 @@ const places: Place[] = [
     lng: 121.56,
   },
   {
-    id: "vietnam",
+    id: "danang",
     from: "ICN",
     airport: "DAD",
-    city: "베트남",
-    cityEn: "VIETNAM",
+    city: "다낭",
+    cityEn: "DA NANG",
     country: "베트남",
     countryEn: "VIETNAM",
     iso: "VNM",
