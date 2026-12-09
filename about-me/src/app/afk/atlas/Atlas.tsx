@@ -402,7 +402,7 @@ export default function Atlas() {
       cancelled = true;
       controls.forEach((c) => c.stop());
     };
-  }, [selected]);
+  }, [selected, selectedId]);
 
   const resetZoom = () => {
     const from = zoom.current;
