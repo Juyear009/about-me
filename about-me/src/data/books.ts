@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import senecaCover from "@/assets/shelf/seneca-today.jpg";
+import schopenhauerCover from "@/assets/shelf/schopenhauer-life.jpg";
 
 export type Quote = { text: string; page: number };
 
@@ -25,6 +26,25 @@ export type Book = {
 
 const books: Book[] = [
   {
+    id: "schopenhauer-life",
+    title: "쇼펜하우어 인생수업",
+    subtitle: "한 번뿐인 삶 이렇게 살아라",
+    author: "아르투어 쇼펜하우어",
+    translator: "김지민",
+    publisher: "하이스트",
+    published: "2024.02.20",
+    pages: 224,
+    isbn: "9791193282045",
+    cover: schopenhauerCover,
+    spine: "#3b3a38",
+    spineText: "#d9b866",
+    readFrom: "2026.12.09",
+    readTo: "",
+    quotes: [],
+    thoughts: [],
+    questions: [],
+  },
+  {
     id: "seneca-today",
     title: "세네카, 오늘을 빼앗기고 있는 당신에게",
     subtitle: "LIFE IS NOT SHORT",
@@ -38,7 +58,7 @@ const books: Book[] = [
     spine: "#151313",
     spineText: "#e4332b",
     readFrom: "2026.12.01",
-    readTo: "2026.12.02",
+    readTo: "2026.12.06",
     quotes: [
       { text: "우리에게 주어진 시간이 짧은 것이 아니다. 다만 우리가 너무 많이 낭비할 뿐이다.", page: 17 },
       { text: "우리는 재산을 소유한다고 생각하지만, 실은 재산이 우리를 소유하고 있다. 지키느라 불안하고, 불리느라 바쁘고, 잃을까 봐 잠을 못 잔다. 주인은 재산인데, 노예는 우리다.", page: 87 },

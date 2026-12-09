@@ -104,7 +104,7 @@ function Head({ book }: { book: Book }) {
         <div>
           <dt>읽은 날</dt>
           <dd>
-            {book.readFrom} ~ {book.readTo}
+            {book.readFrom} ~ {book.readTo || "읽는 중"}
           </dd>
         </div>
       </dl>
@@ -393,7 +393,7 @@ export default function Shelf() {
               <span className={`${styles.itemTitle} ${serif.className}`}>
                 {book.title}
               </span>
-              <span className={styles.itemMeta}>{book.readTo}</span>
+              <span className={styles.itemMeta}>{book.readTo || "읽는 중"}</span>
             </button>
           </li>
         ))}
