@@ -1,5 +1,6 @@
 "use client";
 
+import { AIRPORTS } from "@/data/places";
 import Image, { getImageProps } from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -28,12 +29,13 @@ export const preloadPhotos = (photos: Postcard[], sizes = PHOTO_SIZES) =>
   });
 const TILT = [-3, 2.5, -1.5, 3.5, -4, 1.5];
 
+const stay = (n: number) => (n > 0 ? `${n}박 ${n + 1}일` : "당일치기");
+
 const nights = (start: string, end: string) => {
   const a = Date.parse(start.replaceAll(".", "-"));
   const b = Date.parse(end.replaceAll(".", "-"));
   if (Number.isNaN(a) || Number.isNaN(b)) return null;
-  const n = Math.round((b - a) / 86400000);
-  return n > 0 ? `${n}박 ${n + 1}일` : "당일치기";
+  return stay(Math.round((b - a) / 86400000));
 };
 
 function Lightbox({
@@ -176,12 +178,14 @@ export default function Postcards({
   city,
   country,
   from,
+  route,
   km,
 }: {
   trip: Trip;
   city: string;
   country: string;
   from: string;
+  route: [string, string];
   km: number;
 }) {
   const cards = trip.photos.length
@@ -219,7 +223,9 @@ export default function Postcards({
   const period = trip.start
     ? `${trip.start}${trip.end ? ` ~ ${trip.end}` : ""}`
     : "";
-  const length = trip.start && trip.end ? nights(trip.start, trip.end) : null;
+  const length =
+    (trip.start && trip.end ? nights(trip.start, trip.end) : null) ??
+    (trip.nights !== undefined ? stay(trip.nights) : null);
 
   const face = (index: number) => {
     const card = cards[index];
@@ -365,14 +371,20 @@ export default function Postcards({
       </div>
 
       <div className={styles.facts}>
-        <p className={`${styles.factCity} ${serif.className}`}>{city}</p>
-        <p className={styles.factCountry}>{country}</p>
+        <p className={`${styles.factCity} ${serif.className}`}>{country}</p>
+        <p className={styles.factCountry}>{(trip.cities ?? [city]).join(", ")}</p>
         <dl>
           <div>
             <dt>다녀온 날</dt>
             <dd>
               {period || "—"}
               {length && <span>{length}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>공항</dt>
+            <dd>
+              {route.map((code) => `${AIRPORTS[code] ?? code} ${code}`).join(" → ")}
             </dd>
           </div>
           <div>

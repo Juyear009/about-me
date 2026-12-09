@@ -18,7 +18,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import regionData from "@/data/regions.json";
 import styles from "./page.module.css";
-import places, { HOME, ORIGINS, type Place } from "@/data/places";
+import places, { AIRPORTS, HOME, ORIGINS, type Place } from "@/data/places";
 import trips, { monthOfTrip, type Trip } from "@/data/trips";
 import Image from "next/image";
 import Postcards, { PHOTO_SIZES, preloadPhotos } from "./Postcards";
@@ -65,8 +65,8 @@ const visitedRegions = new Set(regionOf.values());
 const home: Point = [HOME.lng, HOME.lat];
 const graticule = geoGraticule10();
 const km = (to: Point) => Math.round(geoDistance(home, to) * 6371);
-const kmFrom = (p: { from: string; lng: number; lat: number }) => {
-  const o = ORIGINS[p.from] ?? HOME;
+const kmFrom = (from: string, p: { lng: number; lat: number }) => {
+  const o = ORIGINS[from] ?? HOME;
   return Math.round(geoDistance([o.lng, o.lat], [p.lng, p.lat]) * 6371);
 };
 
@@ -158,7 +158,9 @@ export default function Atlas() {
             ...t,
             order,
             month: monthOfTrip(t),
-            km: kmFrom(p),
+            from: t.from ?? p.from,
+            airport: t.airport ?? p.airport,
+            km: kmFrom(t.from ?? p.from, p),
           };
         })
         .filter(
@@ -746,7 +748,7 @@ export default function Atlas() {
                         {lapse.trip.start.slice(0, 7)}
                       </p>
                       <p className={`${styles.lapseCity} ${myfont.className}`}>
-                        {lapse.place.city}
+                        {(lapse.trip.cities ?? [lapse.place.city]).join(", ")}
                         {lapse.trip.with[0] && (
                           <span> · {lapse.trip.with[0]}</span>
                         )}
@@ -777,8 +779,9 @@ export default function Atlas() {
                 trip={trip}
                 city={arrived.city}
                 country={arrived.country}
-                from={ORIGINS[arrived.from]?.city ?? HOME.city}
-                km={kmFrom(arrived)}
+                from={ORIGINS[trip.from ?? arrived.from]?.city ?? HOME.city}
+                route={[trip.from ?? arrived.from, trip.airport ?? arrived.airport]}
+                km={kmFrom(trip.from ?? arrived.from, arrived)}
               />
             </motion.div>
           ) : (
@@ -861,7 +864,7 @@ export default function Atlas() {
                     <span className={styles.leg}>
                       <span className={styles.code}>{t.from}</span>
                       <span className={styles.place}>
-                        {ORIGINS[t.from]?.city ?? t.from}
+                        {AIRPORTS[t.from] ?? t.from}
                       </span>
                     </span>
                     <span className={styles.path} aria-hidden="true">
@@ -871,7 +874,9 @@ export default function Atlas() {
                     </span>
                     <span className={`${styles.leg} ${styles.legTo}`}>
                       <span className={styles.code}>{t.airport}</span>
-                      <span className={styles.place}>{t.city}</span>
+                      <span className={styles.place}>
+                        {AIRPORTS[t.airport] ?? t.city}
+                      </span>
                     </span>
                   </span>
                   <span className={styles.fields}>

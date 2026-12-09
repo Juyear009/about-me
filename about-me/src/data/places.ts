@@ -24,6 +24,21 @@ export const ORIGINS: Record<string, { city: string; lat: number; lng: number }>
   GMP: { city: "김포", lat: 37.56, lng: 126.8 },
 };
 
+export const AIRPORTS: Record<string, string> = {
+  ICN: "인천",
+  GMP: "김포",
+  CJU: "제주",
+  PVG: "푸둥",
+  FUK: "후쿠오카",
+  KIX: "간사이",
+  UKB: "고베",
+  NRT: "나리타",
+  CTS: "신치토세",
+  TPE: "타오위안",
+  DAD: "다낭",
+  SFO: "샌프란시스코",
+};
+
 const places: Place[] = [
   {
     id: "shanghai",
