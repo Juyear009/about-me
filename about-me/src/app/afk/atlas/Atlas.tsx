@@ -2,6 +2,7 @@
 
 import { AnimatePresence, animate, motion } from "framer-motion";
 import {
+  geoCentroid,
   geoContains,
   geoDistance,
   geoGraticule10,
@@ -15,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
+import regionData from "@/data/regions.json";
 import styles from "./page.module.css";
 import places, { HOME, ORIGINS, type Place } from "@/data/places";
 import trips, { monthOfTrip, type Trip } from "@/data/trips";
@@ -31,6 +33,35 @@ const countries = (
   feature(topology, topology.objects.countries) as FeatureCollection<Geometry>
 ).features as Feature<Geometry>[];
 const visited = new Set(places.map((p) => p.code));
+
+type RegionProps = { id: string; country: string };
+const regionTopology = regionData as unknown as Topology<{
+  regions: GeometryCollection<RegionProps>;
+}>;
+const regions = (
+  feature(regionTopology, regionTopology.objects.regions) as FeatureCollection<
+    Geometry,
+    RegionProps
+  >
+).features;
+const split = new Set(regions.map((r) => r.properties.country));
+const regionOf = new Map(
+  places.map((p) => {
+    const at: Point = [p.lng, p.lat];
+    if (!split.has(p.code)) return [p.id, null];
+    const inside = regions.find(
+      (r) => r.properties.country === p.code && geoContains(r, at),
+    );
+    const nearest = regions
+      .filter((r) => r.properties.country === p.code)
+      .sort(
+        (a, b) =>
+          geoDistance(geoCentroid(a), at) - geoDistance(geoCentroid(b), at),
+      )[0];
+    return [p.id, (inside ?? nearest)?.properties.id ?? null];
+  }),
+);
+const visitedRegions = new Set(regionOf.values());
 const home: Point = [HOME.lng, HOME.lat];
 const graticule = geoGraticule10();
 const km = (to: Point) => Math.round(geoDistance(home, to) * 6371);
@@ -230,7 +261,11 @@ export default function Atlas() {
             places.filter((p) => reveal.current!.has(p.id)).map((p) => p.code),
           )
         : visited;
+      const shownRegions = reveal.current
+        ? new Set([...reveal.current].map((id) => regionOf.get(id)))
+        : visitedRegions;
       for (const c of countries) {
+        if (split.has(String(c.id))) continue;
         ctx.beginPath();
         path(c);
         ctx.fillStyle = shown.has(String(c.id))
@@ -239,6 +274,17 @@ export default function Atlas() {
         ctx.fill();
         ctx.strokeStyle = COLORS.border;
         ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+      for (const r of regions) {
+        ctx.beginPath();
+        path(r);
+        ctx.fillStyle = shownRegions.has(r.properties.id)
+          ? COLORS.visited
+          : COLORS.land;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.border;
+        ctx.lineWidth = 0.4;
         ctx.stroke();
       }
 
@@ -526,8 +572,19 @@ export default function Atlas() {
       .map((p) => ({ p, d: geoDistance(geo, [p.lng, p.lat]) }))
       .sort((a, b) => a.d - b.d);
     if (ranked[0] && ranked[0].d < 0.05 / zoom.current) return ranked[0].p;
+    const region = regions.find(
+      (r) => visitedRegions.has(r.properties.id) && geoContains(r, geo),
+    );
+    if (region)
+      return (
+        ranked.find(({ p }) => regionOf.get(p.id) === region.properties.id)
+          ?.p ?? null
+      );
     const country = countries.find(
-      (c) => visited.has(String(c.id)) && geoContains(c, geo),
+      (c) =>
+        !split.has(String(c.id)) &&
+        visited.has(String(c.id)) &&
+        geoContains(c, geo),
     );
     if (!country) return null;
     return ranked.find(({ p }) => p.code === String(country.id))?.p ?? null;
