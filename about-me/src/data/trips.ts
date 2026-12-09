@@ -40,6 +40,24 @@ const trips: Trip[] = [
   { ...trip("osaka-2017-04", "osaka", "2017.04", "", "초등학교 친구들"), nights: 3, cities: ["오사카", "교토"] },
 ];
 
+const album = (id: string, count: number): Postcard[] =>
+  Array.from({ length: count }, (_, i) => ({
+    src: `/afk/trips/${id}/${String(i + 1).padStart(2, "0")}.jpg`,
+    caption: "",
+  }));
+
+const photos: Record<string, Postcard[]> = {
+  "danang-2023-12": album("danang-2023-12", 12),
+  "taipei-2024-07": album("taipei-2024-07", 12),
+  "sapporo-2025-08": album("sapporo-2025-08", 17),
+  "san-francisco-2025-02": album("san-francisco-2025-02", 21),
+  "jeju-2025-08": album("jeju-2025-08", 12),
+  "tokyo-2026-04": album("tokyo-2026-04", 19),
+  "fukuoka-2026-05": album("fukuoka-2026-05", 6),
+};
+
+for (const t of trips) t.photos = photos[t.id] ?? [];
+
 export const monthOfTrip = (trip: Trip) => trip.start.slice(0, 7);
 
 export default trips;
