@@ -105,6 +105,22 @@ const zoomFor = (to: Point) =>
   Math.max(1, Math.min(5.5, 1.15 / geoDistance(home, to)));
 const chronological = [...trips].sort((a, b) => a.start.localeCompare(b.start));
 
+const totals = (() => {
+  const visits = chronological.map((t) => ({
+    t,
+    p: places.find((p) => p.id === t.placeId)!,
+  }));
+  const km = visits.reduce((sum, { t, p }) => sum + 2 * kmFrom(t.from ?? p.from, p), 0);
+  return {
+    trips: visits.length,
+    km,
+    laps: km / 40075,
+    countries: new Set(visits.map(({ p }) => p.country)).size,
+    cities: new Set(visits.flatMap(({ t, p }) => t.cities ?? [p.city])).size,
+    since: chronological[0]?.start.slice(0, 4) ?? "",
+  };
+})();
+
 type Lapse = {
   index: number;
   trip: Trip | null;
@@ -133,6 +149,7 @@ export default function Atlas() {
   } | null>(null);
   const reveal = useRef<Set<string> | null>(null);
   const lapseRun = useRef<(() => void) | null>(null);
+  const lapseMoving = useRef(false);
   const [lapse, setLapse] = useState<Lapse | null>(null);
   const dragging = useRef(false);
   const zoom = useRef(1);
@@ -223,7 +240,7 @@ export default function Atlas() {
         !dragging.current &&
         !flight.current &&
         !selectedRef.current &&
-        !lapseRun.current
+        !lapseMoving.current
       ) {
         center.current = [center.current[0] + 0.06, center.current[1]];
       }
@@ -467,6 +484,7 @@ export default function Atlas() {
     if (!lapseRun.current) return false;
     lapseRun.current();
     lapseRun.current = null;
+    lapseMoving.current = false;
     flight.current = null;
     reveal.current = null;
     setLapse(null);
@@ -483,6 +501,7 @@ export default function Atlas() {
       cancelled = true;
       controls.forEach((c) => c.stop());
     };
+    lapseMoving.current = true;
     const play = (
       duration: number,
       ease: typeof EASE | "linear",
@@ -539,12 +558,9 @@ export default function Atlas() {
     }
 
     resetZoom();
-    setLapse({ index: chronological.length, trip: null, place: null, done: true });
-    await wait(2600);
-    if (cancelled) return;
-    lapseRun.current = null;
+    lapseMoving.current = false;
     reveal.current = null;
-    setLapse(null);
+    setLapse({ index: chronological.length, trip: null, place: null, done: true });
   };
 
   const pick = (id: string) => {
@@ -608,7 +624,7 @@ export default function Atlas() {
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (flight.current && flight.current.progress < 1) return;
-    if (lapseRun.current) return;
+    if (lapseMoving.current) return;
     dragging.current = true;
     last.current = { x: e.clientX, y: e.clientY };
     down.current = { x: e.clientX, y: e.clientY };
@@ -682,7 +698,7 @@ export default function Atlas() {
               <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" />
             </svg>
           )}
-          {lapse ? "멈추기" : "타임랩스"}
+          {lapse ? (lapse.done ? "닫기" : "멈추기") : "타임랩스"}
         </button>
         <AnimatePresence>
           {arrived && (
@@ -739,9 +755,49 @@ export default function Atlas() {
                   transition={{ duration: 0.25 }}
                 >
                   {lapse.done ? (
-                    <p className={`${styles.lapseCity} ${myfont.className}`}>
-                      {chronological.length}번 떠났다가 돌아왔어요
-                    </p>
+                    <>
+                      <p className={`${styles.lapseCity} ${myfont.className}`}>
+                        {totals.trips}번 떠났다가 돌아왔어요
+                      </p>
+                      <dl className={styles.totals}>
+                        <div className={styles.totalWide}>
+                          <dt>총 이동 거리</dt>
+                          <dd>
+                            {totals.km.toLocaleString("ko-KR")}
+                            <small>km</small>
+                          </dd>
+                          <p>지구 {totals.laps.toFixed(1)}바퀴만큼 날았어요</p>
+                        </div>
+                        <div>
+                          <dt>가본 나라</dt>
+                          <dd>
+                            {totals.countries}
+                            <small>개국</small>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>가본 도시</dt>
+                          <dd>
+                            {totals.cities}
+                            <small>곳</small>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>여행</dt>
+                          <dd>
+                            {totals.trips}
+                            <small>번</small>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>첫 여행</dt>
+                          <dd>
+                            {totals.since}
+                            <small>년</small>
+                          </dd>
+                        </div>
+                      </dl>
+                    </>
                   ) : lapse.trip && lapse.place ? (
                     <>
                       <p className={styles.lapseDate}>

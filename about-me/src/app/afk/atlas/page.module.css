@@ -83,6 +83,52 @@
   color: var(--afk-muted);
 }
 
+.totals {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.totals > div {
+  padding: 16px 18px;
+  border: 1px solid var(--afk-line);
+  border-radius: 12px;
+  background-color: rgba(239, 230, 210, 0.05);
+}
+
+.totals .totalWide {
+  grid-column: 1 / -1;
+}
+
+.totals dt {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--afk-muted);
+}
+
+.totals dd {
+  margin-top: 4px;
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--afk-cream);
+}
+
+.totals small {
+  margin-left: 3px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--afk-muted);
+}
+
+.totals p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--afk-gold);
+}
+
 .lapseCount {
   margin-top: 6px;
   font-size: 12px;
