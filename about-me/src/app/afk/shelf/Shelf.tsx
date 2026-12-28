@@ -123,7 +123,16 @@ function BlockView({ block, book }: { block: Block; book: Book }) {
           <cite className={styles.quotePage}>p.{block.page}</cite>
         </blockquote>
       )}
-      {block.kind === "text" && <p className={styles.text}>{block.text}</p>}
+      {block.kind === "text" && (
+        <p className={`${styles.text} ${block.text?.startsWith("* ") ? styles.marked : ""}`}>
+          {block.text?.startsWith("* ") && (
+            <svg className={styles.mark} viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2.5v15M3.5 6.25l13 7.5M3.5 13.75l13-7.5" />
+            </svg>
+          )}
+          {block.text?.replace(/^\* /, "").split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+        </p>
+      )}
       {block.kind === "pull" && <p className={`${styles.pull} ${serif.className}`}>{block.text}</p>}
       {block.kind === "question" && <p className={`${styles.question} ${serif.className}`}>{block.text}</p>}
       {block.kind === "empty" && <p className={`${styles.pending} ${myfont.className}`}>{block.text}</p>}

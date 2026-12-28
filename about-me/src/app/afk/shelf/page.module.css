@@ -488,6 +488,23 @@
   word-break: keep-all;
 }
 
+.marked {
+  position: relative;
+  padding-left: 22px;
+}
+
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--afk-rust);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
 .pending {
   font-size: 24px;
   color: rgba(42, 38, 32, 0.45);
