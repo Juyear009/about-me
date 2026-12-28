@@ -152,6 +152,12 @@ function paginate(measure: HTMLDivElement) {
     const node = el as HTMLElement;
     const h = node.offsetHeight;
     const lead = parseFloat(getComputedStyle(node).paddingTop);
+    const section = i > 1 && node.classList.contains(styles.section);
+    if (cur.length && section) {
+      result.push(cur);
+      cur = [];
+      used = 0;
+    }
     if (cur.length && used + h > avail) {
       result.push(cur);
       cur = [];
