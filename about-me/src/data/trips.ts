@@ -54,6 +54,7 @@ const photos: Record<string, Postcard[]> = {
   "jeju-2025-08": album("jeju-2025-08", 12),
   "tokyo-2026-04": album("tokyo-2026-04", 19),
   "fukuoka-2026-05": album("fukuoka-2026-05", 6),
+  "shanghai-2026-12": album("shanghai-2026-12", 29),
 };
 
 for (const t of trips) t.photos = photos[t.id] ?? [];
