@@ -73,7 +73,7 @@ function blocksOf(book: Book): Block[] {
   section(
     "남은 질문",
     book.questions.map((q) => ({ kind: "question", text: q })),
-    "이것도 아직이요.",
+    book.readTo ? "질문보다 답을 얻은 책이에요." : "이것도 아직이요.",
   );
   return out;
 }
