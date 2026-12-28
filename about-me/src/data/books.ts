@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import senecaCover from "@/assets/shelf/seneca-today.jpg";
 import schopenhauerCover from "@/assets/shelf/schopenhauer-life.jpg";
+import economicsCover from "@/assets/shelf/economics-concert-1.jpg";
 
 export type Quote = { text: string; page: number };
 
@@ -25,6 +26,25 @@ export type Book = {
 };
 
 const books: Book[] = [
+  {
+    id: "economics-concert-1",
+    title: "경제학 콘서트 1",
+    subtitle: "복잡한 세상을 설명하는 가장 쉬운 경제학",
+    author: "팀 하포드",
+    translator: "김명철",
+    publisher: "웅진지식하우스",
+    published: "2022.12.31",
+    pages: 420,
+    isbn: "9788901268095",
+    cover: economicsCover,
+    spine: "#f26b1d",
+    spineText: "#141414",
+    readFrom: "",
+    readTo: "",
+    quotes: [],
+    thoughts: [],
+    questions: [],
+  },
   {
     id: "schopenhauer-life",
     title: "쇼펜하우어 인생수업",

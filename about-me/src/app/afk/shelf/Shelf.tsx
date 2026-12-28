@@ -104,7 +104,7 @@ function Head({ book }: { book: Book }) {
         <div>
           <dt>읽은 날</dt>
           <dd>
-            {book.readFrom} ~ {book.readTo || "읽는 중"}
+            {book.readFrom ? `${book.readFrom} ~ ${book.readTo || "읽는 중"}` : "읽는 중"}
           </dd>
         </div>
       </dl>
